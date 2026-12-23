@@ -1,0 +1,7 @@
+add_library(engine STATIC src/world.cpp)
+target_include_directories(engine PUBLIC include)
+if(MSVC)
+  target_compile_options(engine PRIVATE /W4)
+else()
+  target_compile_options(engine PRIVATE -Wall -Wextra -Wpedantic)
+endif()
