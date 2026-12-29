@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <vector>
+#include <random>
 
 #include "engine/world.hpp"
 
@@ -69,10 +70,16 @@ void hsvToRgb(double h, float& r, float& g, float& b) {
 // ---------- scene ----------
 void resetScene(phys::World& w) {
     w.bodies.clear();
-    for (int ix = -2; ix <= 2; ++ix) {
-        for (int iz = -2; iz <= 2; ++iz) {
-            const double y = 4.0 + (ix + iz + 4) * 0.7;
-            w.addSphere({ix * 1.5, y, iz * 1.5}, 0.5, 1.0, 0.7);
+    std::mt19937 rng(1);
+    std::uniform_real_distribution<double> jitter(-0.25, 0.25);
+    std::uniform_real_distribution<double> radius(0.35, 0.6);
+    for (int layer = 0; layer < 4; ++layer) {
+        for (int ix = -2; ix <= 2; ++ix) {
+            for (int iz = -2; iz <= 2; ++iz) {
+                const double r = radius(rng);
+                const double mass = 4.0 * r * r * r;  // heavier when bigger
+                w.addSphere({ix * 1.3 + jitter(rng), 3.0 + layer * 1.4, iz * 1.3 + jitter(rng)}, r, mass, 0.5);
+            }
         }
     }
 }
@@ -130,6 +137,7 @@ int main() {
     glNormalPointer(GL_FLOAT, 0, sphere.verts.data());
 
     phys::World world;
+    world.linearDamping = 0.4;
     resetScene(world);
 
     const double dt = 1.0 / 120.0;  // fixed physics step
