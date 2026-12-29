@@ -58,6 +58,13 @@ void World::collidePair(Body& a, Body& b) const {
     b.velocity += n * (j * b.invMass);
 }
 
+void World::findPairs(PairList& out) {
+    if (broadphase == BroadphaseType::Naive)
+        findPairsNaive(bodies, broadphaseMargin, out);
+    else
+        hash_.findPairs(bodies, broadphaseMargin, out);
+}
+
 void World::step(double dt) {
     // Semi-implicit Euler: velocity first, then position with the new velocity.
     for (Body& b : bodies) {
@@ -67,12 +74,11 @@ void World::step(double dt) {
         b.position += b.velocity * dt;
     }
 
-    // Resolve contacts a few times so stacked bodies settle. O(n^2) pairs for now;
-    // the broadphase (M3) will replace this loop.
+    // Find candidate pairs once, then run the solver over them a few times so stacked
+    // bodies settle.
+    findPairs(pairs_);
     for (int it = 0; it < solverIterations; ++it) {
-        for (std::size_t i = 0; i < bodies.size(); ++i)
-            for (std::size_t j = i + 1; j < bodies.size(); ++j)
-                collidePair(bodies[i], bodies[j]);
+        for (const auto& pair : pairs_) collidePair(bodies[pair.first], bodies[pair.second]);
         for (Body& b : bodies) collideFloor(b);
     }
 }

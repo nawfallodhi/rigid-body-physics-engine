@@ -11,12 +11,17 @@ endif()
 
 option(BUILD_VIEWER "Build the OpenGL viewer" ON)
 option(BUILD_TESTS  "Build the tests" ON)
+option(BUILD_BENCH "Build the benchmark" ON)
 
 add_subdirectory(engine)
 
 if(BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(BUILD_BENCH)
+  add_subdirectory(bench)
 endif()
 
 if(BUILD_VIEWER)
